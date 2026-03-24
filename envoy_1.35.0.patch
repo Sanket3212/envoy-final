@@ -14,15 +14,16 @@ index 4f115fbaa4..b405f26d6a 100644
  
  For further details please see our [release process](https://github.com/envoyproxy/envoy/blob/main/RELEASES.md).
 diff --git a/api/bazel/repositories.bzl b/api/bazel/repositories.bzl
-index 9a8525fb94..c773cd6735 100644
+index 9a8525fb94..d795660bf0 100644
 --- a/api/bazel/repositories.bzl
 +++ b/api/bazel/repositories.bzl
-@@ -36,6 +36,8 @@ def api_dependencies():
+@@ -36,6 +36,9 @@ def api_dependencies():
      )
      external_http_archive(
          name = "rules_buf",
-+        patch_args = ["-p1"],
-+        patches = ["@envoy//bazel:rules_buf.patch"],
++        patch_cmds = [
++            "sed -i 's/cpu not in \\[\"arm64\", \"amd64\"\\]/cpu not in [\"arm64\", \"amd64\", \"ppc64le\"]/g' buf/internal/toolchain.bzl",
++        ],
      )
      external_http_archive(
          name = "rules_proto",
@@ -312,24 +313,6 @@ index 1293e432c8..3e1e3d1914 100644
      aspect_bazel_lib = dict(
          project_name = "Aspect Bazel helpers",
          project_desc = "Base Starlark libraries and basic Bazel rules which are useful for constructing rulesets and BUILD files",
-diff --git a/bazel/rules_buf.patch b/bazel/rules_buf.patch
-new file mode 100644
-index 0000000000..ebee6af6db
---- /dev/null
-+++ b/bazel/rules_buf.patch
-@@ -0,0 +1,12 @@
-+diff --git a/buf/internal/toolchain.bzl b/buf/internal/toolchain.bzl
-+--- a/buf/internal/toolchain.bzl
-++++ b/buf/internal/toolchain.bzl
-+@@ -112,7 +112,7 @@ def _buf_download_releases_impl(ctx):
-+         version = json.decode(version_data)["name"]
-+
-+     os, cpu = _detect_host_platform(ctx)
-+-    if os not in ["linux", "darwin", "windows"] or cpu not in ["arm64", "amd64"]:
-++    if os not in ["linux", "darwin", "windows"] or cpu not in ["arm64", "amd64", "ppc64le"]:
-+         fail("Unsupported operating system or cpu architecture ")
-+     if os == "linux" and cpu == "arm64":
-+         cpu = "aarch64"
 diff --git a/bazel/rules_go.patch b/bazel/rules_go.patch
 new file mode 100644
 index 0000000000..78232e112f
